@@ -1,0 +1,329 @@
+<html>
+<head>
+<meta charset="UTF-8">
+</head>
+<body>
+
+<p class="p1"><span class="s1">Here you go! 🎉</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">A </span><span class="s2">single-file USPS-style package tracking website</span><span class="s1"> with editable delivery statuses and local storage persistence.</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1">Just </span><span class="s2">copy the entire code below into an index.html file</span><span class="s1">, then open it in any modern browser. You can also zip it yourself if you want, but this is fully standalone.</span></p>
+
+
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+  &lt;title&gt;USPS Package Tracking&lt;/title&gt;
+  &lt;link
+    rel=&quot;stylesheet&quot;
+    href=&quot;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css&quot;
+  /&gt;
+  &lt;style&gt;
+    /* Reset &amp; Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: &#39;Segoe UI&#39;, Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f0f2f5;
+      color: #333;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    /* Header */
+    header {
+      background-color: #004b87;
+      padding: 18px 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      font-weight: 700;
+      font-size: 28px;
+      user-select: none;
+    }
+    .logo i {
+      font-size: 36px;
+      color: white;
+    }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      margin-left: 22px;
+      font-weight: 600;
+      font-size: 16px;
+      transition: color 0.3s;
+      user-select: none;
+    }
+    .nav-links a:hover {
+      color: #ffb81c;
+    }
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #004b87 0%, #002f56 100%);
+      color: white;
+      padding: 60px 0 50px;
+      text-align: center;
+    }
+    .hero h2 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+      font-weight: 700;
+    }
+    .hero p {
+      font-size: 1.3rem;
+      max-width: 650px;
+      margin: 0 auto 35px;
+      font-weight: 500;
+    }
+    /* Tracking Form */
+    .tracking-form {
+      background: white;
+      border-radius: 8px;
+      padding: 28px 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+      max-width: 580px;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #004b87;
+      font-size: 16px;
+      user-select: text;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 14px 12px;
+      border: 2px solid #b0bec5;
+      border-radius: 5px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+      user-select: text;
+    }
+    .form-group input:focus {
+      border-color: #ffb81c;
+      outline: none;
+    }
+    .btn {
+      background: #ffb81c;
+      color: #004b87;
+      border: none;
+      padding: 14px 30px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      width: 100%;
+      user-select: none;
+    }
+    .btn:hover {
+      background: #e6a700;
+      color: #002f56;
+    }
+    /* Results Section */
+    .results-section {
+      padding: 45px 0 60px;
+      display: none;
+    }
+    .package-info {
+      background: white;
+      border-radius: 8px;
+      padding: 28px 32px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+      margin-bottom: 25px;
+      user-select: none;
+    }
+    .package-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e6ea;
+    }
+    .package-header h3 {
+      font-size: 1.8rem;
+      color: #004b87;
+      font-weight: 700;
+    }
+    .status-badge {
+      background: #ffb81c;
+      color: #004b87;
+      padding: 7px 18px;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 16px;
+      user-select: none;
+    }
+    .tracking-details h4 {
+      color: #004b87;
+      font-weight: 700;
+      margin-bottom: 12px;
+      user-select: none;
+    }
+    .timeline {
+      position: relative;
+      padding-left: 35px;
+      margin-top: 18px;
+    }
+    .timeline::before {
+      content: &#39;&#39;;
+      position: absolute;
+      left: 12px;
+      top: 0;
+      height: 100%;
+      width: 3px;
+      background: #ffb81c;
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 28px;
+      padding-left: 20px;
+    }
+    .timeline-item::before {
+      content: &#39;&#39;;
+      position: absolute;
+      left: -21px;
+      top: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffb81c;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #ffb81c;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-date {
+      font-weight: 700;
+      color: #002f56;
+      margin-bottom: 6px;
+      user-select: text;
+    }
+    .timeline-location {
+      color: #555;
+      margin-bottom: 10px;
+      user-select: text;
+    }
+    .timeline-status {
+      font-weight: 700;
+      color: #004b87;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: text;
+    }
+    .edit-btn {
+      background: none;
+      border: 1.8px solid #004b87;
+      color: #004b87;
+      padding: 5px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      user-select: none;
+    }
+    .edit-btn:hover {
+      background: #004b87;
+      color: white;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 28px 28px;
+      position: relative;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .close-modal {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      font-size: 26px;
+      cursor: pointer;
+      color: #888;
+      transition: color 0.3s;
+      user-select: none;
+    }
+    .close-modal:hover {
+      color: #004b87;
+    }
+    .modal h3 {
+      margin-bottom: 22px;
+      color: #004b87;
+      font-weight: 700;
+      user-select: text;
+    }
+    .form-row {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .form-row .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #004b87;
+      font-size: 15px;
+      user-select: text;
+    }
+    .form-group input,
+    select {
+      width: 100%;
+      padding: 12px 10px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: 2px solid #b0bec5;
+      transition: border-color 0.3s;
+      user-select: text;
+    }
+    .form-group input</code></pre>
+</body>
+</html>
